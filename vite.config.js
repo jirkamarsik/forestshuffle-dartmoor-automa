@@ -10,7 +10,7 @@ export default defineConfig({
     vue(),
     vueDevTools(),
   ],
-  base: '/forestshuffle-automa/',
+  base: '/forestshuffle-dartmoor-automa/',
   define: {
     'process.env': {
       VITE_BASE_URL: process.env.VITE_BASE_URL
