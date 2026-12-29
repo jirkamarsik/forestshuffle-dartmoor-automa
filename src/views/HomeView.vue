@@ -1,24 +1,43 @@
 <script setup>
-
-import {computed, onMounted, ref} from "vue";
+import {onMounted, onUnmounted, shallowRef} from "vue";
 import {FontAwesomeIcon} from "@fortawesome/vue-fontawesome";
 
-const actions = ['-4<', '-4>', '-3>', '-3<', '+4', '+4', '+3', '+3', '+2', '+2', '-2<', '-2<', '-2>', '-2>', '-1>', '-1>', '-1<', '-1<', '+1', '+1']
-let actionsLeft = [...actions]
-const currentAction = ref(null)
+// Listed in card order, PA01 to PA20
+const actions = [
+  {action: '+3', discard: null},
+  {action: '+3', discard: null},
+  {action: '+2', discard: null},
+  {action: '+2', discard: null},
+  {action: '+1', discard: 2},
+  {action: '+1', discard: 2},
+  {action: '+3', discard: 1},
+  {action: '+3', discard: 1},
+  {action: '-2<', discard: null},
+  {action: '-2>', discard: null},
+  {action: '-3<', discard: null},
+  {action: '-3>', discard: null},
+  {action: '-3<', discard: 1},
+  {action: '-3>', discard: 1},
+  {action: '-1<', discard: 1},
+  {action: '-1<', discard: 1},
+  {action: '-1<', discard: 1},
+  {action: '-1>', discard: 1},
+  {action: '-1>', discard: 1},
+  {action: '-1>', discard: 1},
+]
 
-const discard = computed(() => currentAction.value?.indexOf('1') >= 0)
+let deck = []
+const currentAction = shallowRef(null)
 
 function next() {
-  actionsLeft.splice(actionsLeft.findIndex((a) => a === currentAction.value), 1)
-  if (actionsLeft.length === 0)
-    actionsLeft = [...actions]
-  currentAction.value = actionsLeft[~~(Math.random() * actionsLeft.length)]
+  if (deck.length === 0)
+    deck = [...actions]
+  const index = Math.floor(Math.random() * deck.length)
+  currentAction.value = deck.splice(index, 1)[0]
 }
 
-onMounted(() => {
-    document.addEventListener('keydown', next);
-})
+onMounted(() => document.addEventListener('keydown', next))
+onUnmounted(() => document.removeEventListener('keydown', next))
 
 next()
 </script>
@@ -27,10 +46,10 @@ next()
   <div class="wrapper user-select-none" @click="next">
     <div class="game-card rounded-4">
       <div class="game-card-text">
-        {{ currentAction }}
+        {{ currentAction.action }}
       </div>
-      <div class="discard rounded-3" v-if="discard">
-        <span>1</span>
+      <div class="discard rounded-3" v-if="currentAction.discard">
+        <span>{{ currentAction.discard }}</span>
         <div class="cross">
           <font-awesome-icon icon="circle-xmark"/>
         </div>
